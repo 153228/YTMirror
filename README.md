@@ -93,5 +93,5 @@ Copyright © 2026 1532283941
 
 ### Acknowledgments
 
-- **ChatGPT 6.2 Sol** — Co-developer of this project, contributing to technical analysis, solution exploration, implementation, debugging, and optimization.
+- **[ChatGPT](https://chatgpt.com/) 6.2 Sol** — Co-developer of this project, contributing to technical analysis, solution exploration, implementation, debugging, and optimization.
 - **[YTKACE](https://github.com/itzzace/ytkace)** — An important reference for understanding YouTube's internal components, player control logic, and native settings framework.
