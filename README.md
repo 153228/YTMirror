@@ -8,7 +8,7 @@ YTMirror 是一款适用于 iOS YouTube 的水平镜像插件，最初旨在辅�
 
 插件仅对视频画面进行水平翻转，不改变播放器界面及其他内容，并尽可能保留 YouTube 原有的界面、交互方式和播放体验。
 
-本项目由我与 ChatGPT 6.2 Sol 模型共同开发。我负责提出功能需求、设计交互、验证方案的可行性、进行实际设备测试，以及决定采用何种技术方案；ChatGPT 负责技术分析、方案探索、代码编写、问题排查及代码优化。双方通过持续讨论、对照试验与迭代测试共同完成本项目。
+本项目由我与 [ChatGPT](https://chatgpt.com/) 6.2 Sol 模型共同开发。我负责提出功能需求、设计交互、验证方案的可行性、进行实际设备测试，以及决定采用何种技术方案；ChatGPT 负责技术分析、方案探索、代码编写、问题排查及代码优化。双方通过持续讨论、对照试验与迭代测试共同完成本项目。
 
 ### 主要功能
 
@@ -45,8 +45,8 @@ Copyright © 2026 1532283941
 
 ### 致谢
 
-- **ChatGPT 6.2 Sol** — 本项目的共同开发者，参与技术分析、方案探索、代码实现、调试及优化。
-- **YTKACE** — 为理解 YouTube 内部组件、播放器控制逻辑及原生设置框架提供了重要参考。
+- **[ChatGPT](https://chatgpt.com/) 6.2 Sol** — 本项目的共同开发者，参与技术分析、方案探索、代码实现、调试及优化。
+- **[YTKACE](https://github.com/itzzace/ytkace)** — 为理解 YouTube 内部组件、播放器控制逻辑及原生设置框架提供了重要参考。
 
 ---
 
@@ -56,7 +56,7 @@ YTMirror is a horizontal video mirroring tweak for YouTube on iOS, originally de
 
 The tweak flips only the video image horizontally, without altering the player interface or other content, and preserves YouTube's original interface, interactions, and playback experience wherever possible.
 
-This project was jointly developed by me and the ChatGPT 6.2 Sol model. I define feature requirements, design interactions, validate the feasibility of proposed solutions, conduct real-device testing, and decide which technical approaches to adopt. ChatGPT handles technical analysis, solution exploration, coding, troubleshooting, and optimization. We completed the project together through ongoing discussions, comparative experiments, and iterative testing.
+This project was jointly developed by me and the [ChatGPT](https://chatgpt.com/) 6.2 Sol model. I define feature requirements, design interactions, validate the feasibility of proposed solutions, conduct real-device testing, and decide which technical approaches to adopt. ChatGPT handles technical analysis, solution exploration, coding, troubleshooting, and optimization. We completed the project together through ongoing discussions, comparative experiments, and iterative testing.
 
 ### Key Features
 
