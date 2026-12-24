@@ -1,4 +1,5 @@
 #import <UIKit/UIKit.h>
+#import <QuartzCore/QuartzCore.h>
 #import <objc/runtime.h>
 #import <objc/message.h>
 
@@ -177,6 +178,8 @@ static BOOL IsVideoRemembered(NSString *identifier) {
     return identifier && [RememberedVideos() containsObject:identifier];
 }
 
+#include "MemoryStore.inc"
+
 static NSString *CurrentVideo(UIViewController *controller) {
     return VideoID(Get(controller, @"currentVideoID")) ?:
            VideoID(Get(controller, @"contentVideoID"));
@@ -317,6 +320,23 @@ static void UpdatePlayerPreviews(UIView *player, YTMirrorSession *session) {
     for (UIView *host in hosts) UpdatePreview(host, session);
 }
 
+// Keep only a weak reference to each actual button. Updating a preference
+// never calls ResolveSession, changes enabled, or touches the video layers.
+static NSMapTable<UIButton *, YTMirrorSession *> *MirrorBadgeSessions(void) {
+    static NSMapTable *map;
+    static dispatch_once_t once;
+    dispatch_once(&once, ^{ map = [NSMapTable weakToStrongObjectsMapTable]; });
+    return map;
+}
+
+static void MirrorSyncMemoryBadges(void) {
+    for (UIButton *button in MirrorBadgeSessions().keyEnumerator.allObjects) {
+        YTMirrorSession *session = [MirrorBadgeSessions() objectForKey:button];
+        if (session) SetButtonState(button, session.enabled && !session.live,
+                                    !session.live && IsVideoRemembered(session.videoID));
+    }
+}
+
 static YTMirrorSession *RefreshPlayer(UIView *player, UIButton *button, NSArray<CALayer *> *knownRenderers) {
     if (!player) return nil;
     UIViewController *controller = ControllerForPlayer(player);
@@ -350,6 +370,8 @@ static YTMirrorSession *RefreshPlayer(UIView *player, UIButton *button, NSArray<
         }
         button.hidden = session.live || (!shortsButton && !session);
         if (shortsButton) button.enabled = session && !session.live;
+        if (session) [MirrorBadgeSessions() setObject:session forKey:button];
+        else [MirrorBadgeSessions() removeObjectForKey:button];
         SetButtonState(button, session.enabled && !session.live,
                        !session.live && IsVideoRemembered(session.videoID));
         YTMirrorBinding *binding = objc_getAssociatedObject(player, &BindingKey);
@@ -426,17 +448,18 @@ static UIView *PlayerForButton(UIButton *button) {
     YTMirrorSession *state = RefreshPlayer(player, button, nil);
     if (!state.videoID || state.live) return NO;
 
-    NSMutableSet<NSString *> *videos = RememberedVideos();
-    BOOL remember = ![videos containsObject:state.videoID];
+    BOOL remember = !IsVideoRemembered(state.videoID);
     if (remember) {
-        [videos addObject:state.videoID];
+        NSDictionary *fields = MirrorInfoAtSave(ControllerForPlayer(player), player, state.videoID);
+        MirrorRemember(state.videoID, fields);
     } else {
-        [videos removeObject:state.videoID];
+        MirrorForget(@[state.videoID]);
     }
-    [NSUserDefaults.standardUserDefaults setObject:videos.allObjects forKey:RememberedVideosKey];
 
+    // Preserve the established player long-press semantics.
     state.enabled = remember;
     RefreshPlayer(player, button, nil);
+    MirrorSyncMemoryBadges();
     return YES;
 }
 @end
@@ -746,6 +769,7 @@ static void UpdateShortsButton(UIView *rootView, UIViewController *item) {
     UIViewController *root = ShortsRoot(item) ?: ShortsRoot(controller) ?: ShortsRootForView(container);
     if (!player || !controller || !root) {
         binding.player = nil;
+        [MirrorBadgeSessions() removeObjectForKey:button];
         button.hidden = NO;
         button.enabled = NO;
         SetButtonState(button, NO, NO);
@@ -772,6 +796,8 @@ static void InstallActivation(void) {
         ((void (*)(id, SEL, id, id, id))original)(controller, selector, playback, video, data);
         if (!NSThread.isMainThread) return;
         NSString *identifier = VideoID(Get(video, @"videoID")) ?: CurrentVideo(controller);
+        MirrorCaptureResponse(controller, Get(data, @"playerResponse") ?: data, identifier);
+        MirrorCaptureResponse(controller, video, identifier);
         if (identifier && (Yes(video, @"isLive") || Yes(video, @"isPeggedToLive") ||
                            LivePayload(data, identifier))) {
             objc_setAssociatedObject(controller, &LiveVideoKey, identifier, OBJC_ASSOCIATION_COPY_NONATOMIC);
@@ -794,6 +820,7 @@ static void InstallPlayerResponse(Class cls) {
         UIViewController *controller = ControllerForPlayer(player);
         id details = Get(Get(response, @"playerResponse") ?: response, @"videoDetails");
         NSString *identifier = VideoID(Get(details, @"videoId")) ?: VideoID(Get(details, @"videoID"));
+        MirrorCaptureResponse(controller, Get(response, @"playerResponse") ?: response, identifier);
         if (identifier && LivePayload(response, identifier)) {
             objc_setAssociatedObject(controller, &LiveVideoKey, identifier, OBJC_ASSOCIATION_COPY_NONATOMIC);
         }
@@ -890,11 +917,22 @@ static void InstallShortsExit(Class cls) {
     InstallHook(cls, selector, method, hook);
 }
 
+#include "MemorySettings.inc"
+
+static void MirrorTryInstallSettings(NSUInteger remaining) {
+    if (InstallMirrorSettings() || !remaining) return;
+    dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(5 * NSEC_PER_SEC)),
+                   dispatch_get_main_queue(), ^{ MirrorTryInstallSettings(remaining-1); });
+}
+
 __attribute__((constructor))
 static void YTMirrorStart(void) {
     if (![NSBundle.mainBundle.executableURL.lastPathComponent isEqualToString:@"YouTube"]) return;
 
     dispatch_async(dispatch_get_main_queue(), ^{
+        // YouTube can load settings classes later than its player classes.
+        // Queue the next attempt only if a required hook is still missing.
+        MirrorTryInstallSettings(12);
         PlayerClass = NSClassFromString(@"YTPlayerView");
         ControlsClass = NSClassFromString(@"YTMainAppControlsOverlayView");
         FloatingPlayerClass = NSClassFromString(@"YTWatchFloatingMiniplayerViewController");

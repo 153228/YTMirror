@@ -4,56 +4,94 @@
 
 ## 简体中文
 
-YTMirror 是为 iOS 版 YouTube 开发的水平镜像插件，适用于羽毛球等运动的动作观察和学习。它只翻转视频画面，不翻转整个播放器界面。
+YTMirror 是一款适用于 iOS YouTube 的水平镜像插件，最初旨在辅助羽毛球等运动的动作观察与技术学习。用户也可用于扩展至其他需要改用惯用视角观看视频的场景。
 
-**当前版本：0.4.15**
+插件仅对视频画面进行水平翻转，不改变播放器界面及其他内容，并尽可能保留 YouTube 原有的界面、交互方式和播放体验。
 
-### 功能
+本项目由我与 ChatGPT 6.2 Sol 模型共同开发。我负责提出功能需求、设计交互、验证方案的可行性、进行实际设备测试，以及决定采用何种技术方案；ChatGPT 负责技术分析、方案探索、代码编写、问题排查及代码优化。双方通过持续讨论、对照试验与迭代测试共同完成本项目。
 
-- 在播放器控件中提供镜像开关，Shorts 中也提供独立入口。
-- 单击切换当前播放会话的镜像状态；长按记住或清除该视频的镜像偏好。
-- 普通视频、Shorts、悬浮小播放器的播放会话状态分别管理。
-- 镜像时同步处理进度预览画面；直播播放不提供镜像功能。
-- 镜像偏好存储于设备本地，无额外服务器或账号。
+### 主要功能
 
-### 安装与使用
+#### 视频镜像
 
-1. 在 Releases 下载对应版本的 `YTMirror.dylib`，或通过下方步骤自行构建。
-2. 使用与你的设备及应用环境兼容的动态库注入或侧载方式，将插件加载到你合法取得的 iOS YouTube 应用中。
-3. 打开视频，点击镜像按钮；长按可以记住或清除该视频的偏好。
+- 支持普通视频及 Shorts 的水平镜像。
+- 在播放器控制区域提供镜像按钮。
+- 仅翻转视频画面，不影响播放器界面及其他操作。
+- 镜像状态下同步翻转进度条预览画面。
+- 普通视频、Shorts 及悬浮播放器的播放会话状态独立管理。
 
-本仓库不提供 YouTube IPA、签名证书或注入工具。代码依赖 YouTube 的内部播放器结构；不同 YouTube/iOS 版本和注入环境的兼容性可能不同。插件原始版本已在开发者设备上验证，但没有完整设备/版本兼容矩阵。
+#### 镜像记忆
 
-### 构建
+- 单击镜像按钮切换当前视频的镜像状态。
+- 长按镜像按钮保存或清除当前视频的镜像记忆。
+- 再次打开已保存镜像记忆的视频时，自动应用镜像偏好。
+- 镜像记忆与当前播放会话的镜像状态独立管理。
 
-在 macOS 上安装带 iOS SDK 的 Xcode，运行：
+#### 镜像记忆管理
 
-```bash
-bash build.sh
-```
+- 在 YouTube 设置中提供 Mirror Memory 入口。
+- 通过视频封面、标题和作者识别已保存镜像记忆的视频。
+- 按镜像记忆的添加时间倒序排列。
+- 支持通过视频标题及作者搜索。
+- 支持左滑清除单条记忆、多选清除及全部清除。
+- 支持镜像记忆总数统计。
+- 清除镜像记忆不会改变当前视频的镜像开关状态。
 
-输出为 `YTMirror.dylib`（arm64，部署目标 iOS 17.0；部署目标不等于已验证的系统兼容范围）。也可在 GitHub Actions 中运行 **Build YTMirror** 工作流，并从对应运行的 Artifacts 下载。动态库使用临时签名，安装需要与自己的环境相匹配的签名方式。
+### 许可证
+
+本项目采用 MIT 许可证，详见 [LICENSE](LICENSE)。
+
+Copyright © 2026 1532283941
+
+### 致谢
+
+- **ChatGPT 6.2 Sol** — 本项目的共同开发者，参与技术分析、方案探索、代码实现、调试及优化。
+- **YTKACE** — 为理解 YouTube 内部组件、播放器控制逻辑及原生设置框架提供了重要参考。
+
+---
 
 ## English
 
-YTMirror is an iOS YouTube tweak for horizontal video mirroring, designed for studying movement and sports technique. It mirrors video rendering rather than the entire player interface.
+YTMirror is a horizontal video mirroring tweak for YouTube on iOS, originally designed to help users observe movements and learn techniques in sports such as badminton. It can also be used in other situations where viewers prefer a familiar viewing orientation.
 
-**Current version: 0.4.15**
+The tweak flips only the video image horizontally, without altering the player interface or other content, and preserves YouTube's original interface, interactions, and playback experience wherever possible.
 
-- Toggle mirroring for the current playback session, including Shorts.
-- Long-press to remember or clear the preference for the current video.
-- Separate playback-session state for regular videos, Shorts and the floating player.
-- Mirror playback preview images; disable mirroring for live playback.
-- Preferences remain on-device.
+This project was jointly developed by me and the ChatGPT 6.2 Sol model. I define feature requirements, design interactions, validate the feasibility of proposed solutions, conduct real-device testing, and decide which technical approaches to adopt. ChatGPT handles technical analysis, solution exploration, coding, troubleshooting, and optimization. We completed the project together through ongoing discussions, comparative experiments, and iterative testing.
 
-Download `YTMirror.dylib` from Releases, or build on macOS with Xcode and its iOS SDK using `bash build.sh`. The build also runs in GitHub Actions. Load the dynamic library into your lawfully obtained YouTube app using an injection or sideloading method compatible with your environment. No host app, signing credential or injection tool is included. The arm64 build target is iOS 17.0; this is not a tested compatibility guarantee. YouTube internal APIs can change at any time.
+### Key Features
 
-## Issues / 问题反馈
+#### Video Mirroring
 
-请提供插件、YouTube 和 iOS 版本，复现步骤及必要的截图。分享之前请移除个人信息。 Prefer reproducible reports; OS or upstream application bugs are not automatically worked around.
+- Horizontally mirror regular videos and Shorts.
+- Access the mirror button in the player controls.
+- Flip only the video image without affecting the player interface or other interactions.
+- Mirror progress-bar preview thumbnails when mirroring is enabled.
+- Manage playback session state independently for regular videos, Shorts, and the floating player.
 
-## License / 许可证
+#### Mirror Memory
 
-MIT — see [LICENSE](LICENSE). Copyright (c) 2026 153228.
+- Tap the mirror button to toggle mirroring for the current video.
+- Long-press the mirror button to save or clear the current video's mirror memory.
+- Automatically apply the saved mirror preference when reopening a remembered video.
+- Manage mirror memories independently of the current playback session's mirror state.
 
-Acknowledgment / 致谢：YTKACE was consulted as a reference for understanding YouTube's native player-control integration. 本项目不依赖安装 YTKACE。Third-party products and names belong to their respective owners; this is an independent project, not affiliated with YouTube or Google.
+#### Mirror Memory Management
+
+- Access Mirror Memory from YouTube Settings.
+- Identify remembered videos by their thumbnail, title, and creator.
+- Sort mirror memories in reverse chronological order of addition.
+- Search by video title or creator.
+- Swipe left to clear individual memories, select multiple memories to clear them, or clear all memories.
+- View the total number of remembered videos.
+- Clearing a mirror memory does not change whether mirroring is enabled for the current video.
+
+### License
+
+This project is licensed under the MIT License. See [LICENSE](LICENSE).
+
+Copyright © 2026 1532283941
+
+### Acknowledgments
+
+- **ChatGPT 6.2 Sol** — Co-developer of this project, contributing to technical analysis, solution exploration, implementation, debugging, and optimization.
+- **YTKACE** — An important reference for understanding YouTube's internal components, player control logic, and native settings framework.

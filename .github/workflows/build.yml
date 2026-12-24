@@ -22,9 +22,17 @@ jobs:
           if [[ -n "$latest" ]]; then sudo xcode-select -s "$latest/Contents/Developer"; fi
           xcodebuild -version
           xcrun --sdk iphoneos --show-sdk-version
-      - run: bash build.sh
+      - name: Build versioned dynamic library
+        id: build
+        shell: bash
+        run: |
+          set -euo pipefail
+          bash build.sh
+          version="$(cat VERSION)"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "file=YTMirror_${version}.dylib" >> "$GITHUB_OUTPUT"
       - uses: actions/upload-artifact@v4
         with:
-          name: YTMirror-0.4.15
-          path: YTMirror.dylib
+          name: YTMirror-${{ steps.build.outputs.version }}
+          path: ${{ steps.build.outputs.file }}
           if-no-files-found: error
